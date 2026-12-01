@@ -22,7 +22,7 @@ function Get-TestInput {
     $Yes = [System.Management.Automation.Host.ChoiceDescription]::new('&Yes', 'Use it')
     $No = [System.Management.Automation.Host.ChoiceDescription]::new('&No', 'Dont use it')
     foreach ($TestInputMatch in $TestInputs.Matches) {
-        $TestInput = $TestInputMatch.Groups[1].Value
+        $TestInput = $TestInputMatch.Groups[1].Value.trim()
         $Answer = $Host.UI.PromptForChoice($TestInput, "Use this test input for part ${PartNumber}?", @($Yes, $No), 0)
         if ($Answer -eq 0) {
             Set-Content -Path ".\${Folder}\input-test-part${PartNumber}.txt" -NoNewLine -Value "${TestInput}`n"
