@@ -69,9 +69,15 @@ Copy-Item -Recurse -Path ".\00-template\" -Destination ".\${Folder}"
 (Get-Content -Path ".\${Folder}\src\bin\part2.rs") -replace "template","${Name}" | Set-Content -Path ".\${Folder}\src\bin\part2.rs" 
 
 # Get input
-$Response = Invoke-WebRequest -Uri "https://adventofcode.com/${Year}/day/${Day}/input" -WebSession $Session
-$Content = $Response.Content.trimEnd()
-Set-Content -Path ".\${Folder}\input.txt" -NoNewline -Value "${Content}`n"
+try {
+    $Response = Invoke-WebRequest -Uri "https://adventofcode.com/${Year}/day/${Day}/input" -WebSession $Session
+    $Content = $Response.Content.trimEnd()
+    Set-Content -Path ".\${Folder}\input.txt" -NoNewline -Value "${Content}`n"
+} catch {
+    Write-Host "Couldn't fetch input." -ForegroundColor Red
+    Write-Host $_ -ForegroundColor Red
+    Exit 1
+}
 
 # Choose which test input to use for part 1
 Get-TestInput -PartNumber 1
