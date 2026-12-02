@@ -2,13 +2,33 @@
 
 extern crate test;
 
+use std::{
+    fs::{self},
+    io::{self, Write},
+};
+
 use dusty_shed::part2;
 
 fn main() {
     let input = include_str!("../../input.txt");
     let result = part2::solution(input);
     println!("{result:?}");
+
     let expected = 544753692;
+    if expected == 0 {
+        io::stdout()
+            .write_all("Write this result as expected? y/n\n".as_bytes())
+            .unwrap();
+        let mut answer = String::new();
+        io::stdin().read_line(&mut answer).unwrap();
+        if answer.starts_with("y") {
+            let src_bin_part1 = fs::read_to_string("./src/bin/part2.rs").unwrap();
+            let new_src_bin_part1 =
+                src_bin_part1.replacen("let expected = 0", &format!("let expected = {result}"), 1);
+            fs::write("./src/bin/part2.rs", new_src_bin_part1).unwrap();
+        }
+    }
+
     assert!(expected == 0 || result == expected);
 }
 
