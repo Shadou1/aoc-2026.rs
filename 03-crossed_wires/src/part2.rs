@@ -1,4 +1,4 @@
-use std::{collections::HashSet, ops::Add};
+use std::ops::Add;
 
 #[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Copy, Debug)]
 struct Position {
@@ -18,7 +18,11 @@ impl Add for Position {
 }
 
 pub fn solution(input: &str) -> u32 {
-    let mut trees: HashSet<Position> = HashSet::new();
+    let map: Vec<Vec<bool>> = input
+        .lines()
+        .map(|line| line.bytes().map(|byte| matches!(byte, b'#')).collect())
+        .collect();
+    let map_size = map.len() as i32;
     let mut trees_in_order: Vec<Position> = Vec::new();
     for (y, line) in input.lines().enumerate() {
         for (x, tile) in line.bytes().enumerate() {
@@ -27,7 +31,6 @@ pub fn solution(input: &str) -> u32 {
                     x: x as i32,
                     y: y as i32,
                 };
-                trees.insert(tree);
                 trees_in_order.push(tree);
             }
         }
@@ -50,9 +53,15 @@ pub fn solution(input: &str) -> u32 {
                 y: tree2.x - tree1.x,
             };
             let tree3 = *tree1 + step;
+            if tree3.x < 0 || tree3.x >= map_size || tree3.y < 0 || tree3.y >= map_size {
+                continue;
+            }
             let tree4 = *tree2 + step;
+            if tree4.x < 0 || tree4.x >= map_size || tree4.y < 0 || tree4.y >= map_size {
+                continue;
+            }
             // most expensive operation
-            if trees.contains(&tree3) && trees.contains(&tree4) {
+            if map[tree3.y as usize][tree3.x as usize] && map[tree4.y as usize][tree4.x as usize] {
                 squares_count += 1;
             }
         }
