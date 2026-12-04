@@ -15,5 +15,9 @@ name = "fulminating_farmland"
 version = "0.1.0"
 
 [[package]]
+name = "perilous_pier"
+version = "0.1.0"
+
+[[package]]
 name = "template"
 version = "0.1.0"
