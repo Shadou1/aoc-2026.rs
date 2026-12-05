@@ -11,7 +11,7 @@ use rhytmic_factory::part2;
 
 fn main() {
     let input = include_str!("../../input.txt");
-    let result = part2::solution(input);
+    let result = part2::solution_bfs(input);
     println!("{result:?}");
 
     let expected = 38417765;
@@ -46,15 +46,22 @@ mod tests {
     }
 
     #[test]
-    fn test_input_problem() {
+    fn test_input_bfs() {
         let input = include_str!("../../input-test-part2.txt");
-        let problem = include_str!("../../input-test-problem.txt");
-        part2::solution_problem(input, problem);
+        let result = part2::solution_bfs(input);
+        let expected = 35332647;
+        assert_eq!(result, expected);
     }
 
     #[bench]
     fn bench_solution(b: &mut Bencher) {
         let input = include_str!("../../input.txt");
         b.iter(|| part2::solution(input));
+    }
+
+    #[bench]
+    fn bench_solution_bfs(b: &mut Bencher) {
+        let input = include_str!("../../input.txt");
+        b.iter(|| part2::solution_bfs(input));
     }
 }

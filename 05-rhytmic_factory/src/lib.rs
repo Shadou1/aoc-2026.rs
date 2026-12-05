@@ -41,14 +41,41 @@ impl Button {
             Button::Add(num) => value * 10 + num,
             Button::Mul(num) => value * num,
             Button::Div(num) => value / num,
-            // TODO slow operation
-            Button::Rep(digit1, digit2) => value
-                .to_string()
-                .replace(&digit1.to_string(), &digit2.to_string())
-                .parse()
-                .unwrap(),
-            // TODO slow operation
-            Button::Oct => format!("{value:o}").parse().unwrap(),
+            &Button::Rep(digit1, digit2) => {
+                if value == 0 {
+                    if digit1 == 0 { return digit2 } else { return 0 }
+                }
+
+                let mut num = 0;
+                let mut index = 1;
+                for _i in 0..(value.ilog10() + 1) {
+                    let digit = match (value / index) % 10 {
+                        d if d == digit1 => digit2,
+                        d => d,
+                    };
+                    num += digit * index;
+                    index *= 10;
+                }
+
+                num
+            }
+            Button::Oct => {
+                if value == 0 {
+                    return 0;
+                }
+
+                let mut value = value;
+                let mut num = 0;
+                let mut index = 1;
+
+                while value != 0 {
+                    num += (value % 8) * index;
+                    value /= 8;
+                    index *= 10;
+                }
+
+                num
+            }
             Button::Bksp => value / 10,
             Button::Nop => value,
         }
@@ -148,6 +175,7 @@ mod tests {
         let num = 338;
         assert_eq!(Button::Rep(2, 8).press(num), 338);
         assert_eq!(Button::Rep(3, 8).press(num), 888);
+        assert_eq!(Button::Rep(8, 3).press(num), 333);
 
         let num = 337;
         assert_eq!(Button::Oct.press(num), 521);
@@ -175,7 +203,7 @@ mod tests {
 
         let num = 338;
         assert_eq!(Button::Rep(2, 8).unpress(num), vec![332]);
-        assert_eq!(Button::Rep(2, 3).unpress(num), vec![228]);
+        assert_eq!(Button::Rep(2, 3).unpress(num), vec![238, 328, 228]);
 
         let num = 337;
         assert_eq!(Button::Oct.unpress(num), vec![223]);
@@ -195,7 +223,7 @@ mod tests {
         assert_eq!(Button::Add(9).unpress(num), vec![]);
         assert_eq!(Button::Mul(9).unpress(num), vec![]);
         assert_eq!(Button::Div(2).unpress(num), vec![17980, 17981]);
-        assert_eq!(Button::Rep(1, 9).unpress(num), vec![8110]);
+        assert_eq!(Button::Rep(1, 9).unpress(num), vec![8190, 8910, 8110]);
         assert_eq!(Button::Oct.unpress(num), vec![]);
         assert_eq!(
             Button::Bksp.unpress(num),
@@ -217,10 +245,13 @@ mod tests {
         assert_eq!(Button::Rep(3, 8).unpress(338), vec![]);
         assert_eq!(Button::Rep(1, 9).unpress(1596), vec![]);
 
-        assert_eq!(Button::Rep(0, 8).unpress(888), vec![]);
+        assert_eq!(Button::Rep(0, 8).unpress(888), vec![808, 880, 800]);
         assert_eq!(Button::Rep(0, 8).unpress(8), vec![0]);
-        assert_eq!(Button::Rep(0, 8).unpress(8883), vec![]);
-        assert_eq!(Button::Rep(1, 8).unpress(8883), vec![1113]);
+        assert_eq!(Button::Rep(0, 8).unpress(8883), vec![8083, 8803, 8003]);
+        assert_eq!(
+            Button::Rep(1, 8).unpress(8883),
+            vec![1883, 8183, 8813, 1183, 1813, 8113, 1113]
+        );
     }
 
     #[test]
