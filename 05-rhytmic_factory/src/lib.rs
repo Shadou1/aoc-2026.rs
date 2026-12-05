@@ -1,3 +1,5 @@
+use itertools::Itertools;
+
 pub mod part1;
 pub mod part2;
 
@@ -79,21 +81,32 @@ impl Button {
                     // digit1 left in value, even though it was replaced
                     vec![]
                 } else {
-                    let unpressed_value: u32 =
-                        value_str.replace(&digit2_str, &digit1_str).parse().unwrap();
-                    let unpressed_value_len = if unpressed_value == 0 {
-                        1
-                    } else {
-                        unpressed_value.ilog10() + 1
-                    };
-                    if unpressed_value_len != value_str.len() as u32 {
-                        // Impossible unpress (only possible with 0->N instruction)
-                        // turning single zero into multiple non-zeroes
-                        // or turning non-existent leading zeroes into non-zeroes
-                        // TODO slow check
-                        return vec![];
+                    let mut unpressed_values = Vec::new();
+                    let digit2_indices: Vec<(usize, &str)> =
+                        value_str.match_indices(&digit2_str).collect();
+                    for replace_n in 1..=digit2_indices.len() {
+                        for replace_indexes in digit2_indices.iter().combinations(replace_n) {
+                            let mut unpressed_value = value_str.clone();
+                            for (index, _) in replace_indexes {
+                                unpressed_value.replace_range(index..=index, &digit1_str);
+                            }
+                            let unpressed_value: u32 = unpressed_value.parse().unwrap();
+                            // TODO extract
+                            let unpressed_value_len = if unpressed_value == 0 {
+                                1
+                            } else {
+                                unpressed_value.ilog10() + 1
+                            };
+                            if unpressed_value_len == value_str.len() as u32 {
+                                unpressed_values.push(unpressed_value);
+                            } else {
+                                // Impossible unpress (only possible with 0->N instruction)
+                                // turning single zero into multiple non-zeroes
+                                // or turning non-existent leading zeroes into non-zeroes
+                            }
+                        }
                     }
-                    vec![unpressed_value]
+                    unpressed_values
                 }
             }
             // TODO slow operation
@@ -190,6 +203,12 @@ mod tests {
                 89900, 89901, 89902, 89903, 89904, 89905, 89906, 89907, 89908, 89909
             ]
         );
+    }
+
+    #[test]
+    fn test_unpress_replace() {
+        assert_eq!(Button::Rep(0, 5).unpress(507), vec![]);
+        assert_eq!(Button::Rep(1, 5).unpress(507), vec![107]);
     }
 
     #[test]

@@ -23,10 +23,10 @@ pub fn can_unpress_value(
 
     loop {
         if debug {
-            println!();
-            println!("Checked values: {checked_values:?}");
+            // println!();
+            // println!("Checked values: {checked_values:?}");
             for (values, path) in prev_paths.iter() {
-                println!("Current paths: {values:?} {path:?}");
+                // println!("Current paths: {values:?} {path:?}");
             }
         }
 
@@ -43,7 +43,7 @@ pub fn can_unpress_value(
             checked_values.insert(last_value);
 
             if can_unpress_values[last_value as usize] {
-                println!("Already checked {last_value}");
+                // println!("Already checked {last_value}");
                 for value in prev_values.iter() {
                     can_unpress_values[*value as usize] = true;
                 }
@@ -58,16 +58,22 @@ pub fn can_unpress_value(
                 let mut unpressed_values = button.unpress(last_value);
                 // println!("Unpress: {button:?} - {unpressed_values:?}");
 
+                unpressed_values.retain(|value| *value <= 9999);
+                if unpressed_values.is_empty() {
+                    // println!("Impossible: {prev_values:?} {prev_path:?} + {button:?}");
+                    continue;
+                }
+
                 if unpressed_values.contains(&0) {
                     // Check that final path is valid
-                    println!("Path: {prev_path:?}, {button:?}");
-                    println!("Values: {prev_values:?}");
+                    // println!("Path: {prev_path:?}, {button:?}");
+                    // println!("Values: {prev_values:?}");
                     let mut check_value = 0;
                     check_value = button.press(check_value);
-                    println!("{button:?} {check_value}");
+                    // println!("{button:?} {check_value}");
                     for button in prev_path.iter().rev() {
                         check_value = button.press(check_value);
-                        println!("{button:?} {check_value}");
+                        // println!("{button:?} {check_value}");
                     }
                     assert_eq!(check_value, value);
 
@@ -77,7 +83,6 @@ pub fn can_unpress_value(
                     return prev_values;
                 }
 
-                unpressed_values.retain(|value| *value <= 9999);
                 new_prev_paths.extend(unpressed_values.into_iter().map(|value| {
                     let mut new_values = prev_values.clone();
                     new_values.push(value);
@@ -91,17 +96,21 @@ pub fn can_unpress_value(
             // println!("Checked values: {checked_values:?}");
         }
 
-        // // check that paths so far are valid
-        // for (values, path) in new_prev_paths.iter() {
-        //     println!("Path: {path:?}");
-        //     println!("Values: {values:?}");
-        //     let mut check_value = values.last().unwrap();
-        //     for button in path.iter().rev() {
-        //         check_value = button.press(check_value);
-        //         println!("{button:?} {check_value}");
-        //     }
-        //     assert_eq!(check_value, value);
-        // }
+        // check that paths so far are valid
+        for (values, path) in new_prev_paths.iter() {
+            // println!("Path: {path:?}");
+            // println!("Values: {values:?}");
+            let mut check_value = *values.last().unwrap();
+            for (button, value) in path
+                .iter()
+                .rev()
+                .zip(values[0..values.len() - 1].iter().rev())
+            {
+                check_value = button.press(check_value);
+                assert_eq!(check_value, *value);
+                // println!("{button:?} {check_value}");
+            }
+        }
 
         new_prev_paths.retain(|(values, path)| !checked_values.contains(values.last().unwrap()));
         prev_paths = new_prev_paths;
@@ -153,10 +162,10 @@ pub fn solution(input: &str) -> u32 {
     // }
 
     for i in (1..=9999).rev() {
-        println!("============\nChecking {i}\n============");
+        // println!("============\nChecking {i}\n============");
 
         if counted_values[i] {
-            println!("Already checked");
+            // println!("Already checked");
             continue;
         };
 
@@ -169,7 +178,7 @@ pub fn solution(input: &str) -> u32 {
         );
         if valid_values.is_empty() {
             // can_unpress_values[i] = true;
-            println!("{i} NOT OK");
+            // println!("{i} NOT OK");
             continue;
         }
 
@@ -177,25 +186,32 @@ pub fn solution(input: &str) -> u32 {
             if !counted_values[valid as usize] {
                 counted_values[valid as usize] = true;
                 sum += valid;
-                println!("{valid} OK");
+                // println!("{valid} OK");
             }
         }
 
-        println!(
-            "Can: {}",
-            can_unpress_values.iter().filter(|value| **value).count()
-        );
-        println!(
-            "Cant: {}",
-            cant_unpress_values.iter().filter(|value| **value).count()
-        );
+        // println!(
+            // "Can: {}",
+            // can_unpress_values.iter().filter(|value| **value).count()
+        // );
+        // println!(
+            // "Cant: {}",
+            // cant_unpress_values.iter().filter(|value| **value).count()
+        // );
     }
 
-    println!("Couldn't unpress:");
+    // println!("Could unpress:");
+    for i in (1..=9999) {
+        if counted_values[i] {
+            // println!("{i}");
+        }
+    }
+
+    // println!("Couldn't unpress:");
     for i in (1..=9999) {
         // let mut buf = String::new();
         if !counted_values[i] {
-            println!("\nNum: {i}");
+            // println!("\nNum: {i}");
             let mut can_unpress_values = vec![false; 10000];
             let mut cant_unpress_values = vec![false; 10000];
             let valid_values = can_unpress_value(
@@ -224,7 +240,7 @@ pub fn solution_problem(input: &str, problem: &str) {
             .combinations(i)
             .for_each(|combination| {
                 if combination.iter().copied().sum::<u32>() == 8990 {
-                    println!("{combination:?}");
+                    // println!("{combination:?}");
                 }
             });
     }

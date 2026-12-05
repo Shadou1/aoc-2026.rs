@@ -14,7 +14,7 @@ fn main() {
     let result = part2::solution(input);
     println!("{result:?}");
 
-    let expected = 0;
+    let expected = 38417765;
     if expected == 0 {
         io::stdout()
             .write_all("Write this result as expected? y/n\n".as_bytes())
