@@ -50,4 +50,10 @@ mod tests {
         let input = include_str!("../../input.txt");
         b.iter(|| part1::solution(input));
     }
+
+    #[bench]
+    fn bench_solution_bits(b: &mut Bencher) {
+        let input = include_str!("../../input.txt");
+        b.iter(|| part1::solution_bits(input));
+    }
 }

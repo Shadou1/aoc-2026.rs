@@ -1,5 +1,16 @@
 use crate::{Barcode, Color};
 
+pub fn solution_bits(input: &str) -> u32 {
+    let mut min_required_instructions = 0;
+
+    for barcode in input.lines().map(|line| line.as_bytes()) {
+        for repeating_instruction_len in 1..=barcode.len() {
+        }
+    }
+
+    min_required_instructions as u32
+}
+
 pub fn solution(input: &str) -> u32 {
     let mut min_required_instructions = 0;
 

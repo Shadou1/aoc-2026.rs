@@ -50,4 +50,11 @@ mod tests {
         let input = include_str!("../../input.txt");
         b.iter(|| part1::solution(input));
     }
+
+    #[bench]
+    fn bench_solution_wat(b: &mut Bencher) {
+        let input = include_str!("../../input.txt");
+        let bytes = input.trim().as_bytes();
+        b.iter(|| part1::wat(bytes));
+    }
 }
