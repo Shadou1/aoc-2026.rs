@@ -3,44 +3,7 @@ use std::{
     iter,
 };
 
-#[derive(Debug)]
-pub struct Light {
-    id: u32,
-    connections: [Option<u32>; 4],
-}
-
-impl Light {
-    pub fn new(id: u32, mut connected_ids: impl Iterator<Item = u32>) -> Self {
-        Self {
-            id,
-            connections: core::array::from_fn(|_i| connected_ids.next()),
-        }
-    }
-
-    pub fn from_line(s: &str) -> Self {
-        let (id, connection_ids) = s.split_once('-').unwrap();
-        let mut connection_ids = connection_ids.split(',').map(|id| id.parse().unwrap());
-        Self {
-            id: id.parse().unwrap(),
-            connections: core::array::from_fn(|_i| connection_ids.next()),
-        }
-    }
-
-    pub fn add_connections(&mut self, mut ids: impl Iterator<Item = u32>) {
-        for self_connection_id in self.connections.iter_mut() {
-            if self_connection_id.is_none() {
-                *self_connection_id = ids.next();
-            }
-        }
-    }
-
-    pub fn get_connections_count(&self) -> usize {
-        self.connections
-            .iter()
-            .position(|id| id.is_none())
-            .unwrap_or(4)
-    }
-}
+use crate::Light;
 
 pub fn solution(input: &str) -> u32 {
     let mut lights: HashMap<u32, Light> = HashMap::new();
@@ -81,11 +44,8 @@ pub fn solution(input: &str) -> u32 {
     let mut last_light_id = 0;
     let mut working_light = corner1;
     loop {
-        let light_with_3_connections = working_light.connections.iter().find_map(|id| {
-            let Some(id) = id else {
-                return None;
-            };
-            let connected_light = lights.get(id).unwrap();
+        let light_with_3_connections = working_light.iter_connections().find_map(|id| {
+            let connected_light = lights.get(&id).unwrap();
             if connected_light.id != last_light_id && connected_light.get_connections_count() == 3 {
                 Some(connected_light)
             } else {
@@ -104,13 +64,9 @@ pub fn solution(input: &str) -> u32 {
 
     // opposing corner
     let corner2 = working_light
-        .connections
-        .iter()
+        .iter_connections()
         .find_map(|id| {
-            let Some(id) = id else {
-                return None;
-            };
-            let connected_light = lights.get(id).unwrap();
+            let connected_light = lights.get(&id).unwrap();
             if connected_light.id != last_light_id && connected_light.get_connections_count() == 2 {
                 Some(connected_light)
             } else {
@@ -136,21 +92,18 @@ pub fn solution(input: &str) -> u32 {
 
     for _i in 0..side_len / 2 {
         // update visited
-        for connected_id in working_light.connections.iter().filter_map(|id| *id) {
+        for connected_id in working_light.iter_connections() {
             let connected_light = lights.get(&connected_id).unwrap();
-            for connected_id in connected_light.connections.iter().filter_map(|id| *id) {
+            for connected_id in connected_light.iter_connections() {
                 if visited_lights.contains(&connected_id) {
                     visited_lights.insert(connected_light.id);
                 }
             }
         }
 
-        let light_with_4_connections = working_light.connections.iter().find_map(|id| {
-            let Some(id) = id else {
-                return None;
-            };
-            let connected_light = lights.get(id).unwrap();
-            for connected_id in connected_light.connections.iter().filter_map(|id| *id) {
+        let light_with_4_connections = working_light.iter_connections().find_map(|id| {
+            let connected_light = lights.get(&id).unwrap();
+            for connected_id in connected_light.iter_connections() {
                 if visited_lights.contains(&connected_id) {
                     // not the middle light
                     return None;

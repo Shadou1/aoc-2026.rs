@@ -14,8 +14,8 @@ fn main() {
     let result = part2::solution(input);
     println!("{result:?}");
 
-    let expected = 0;
-    if expected == 0 {
+    let expected = "43,57";
+    if expected == "0" {
         io::stdout()
             .write_all("Write this result as expected? y/n\n".as_bytes())
             .unwrap();
@@ -29,7 +29,7 @@ fn main() {
         }
     }
 
-    // assert!(expected == 0 || result == expected);
+    assert!(expected == "0" || result == expected);
 }
 
 #[cfg(test)]
