@@ -30,6 +30,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "lava_flows"
+version = "0.1.0"
+
+[[package]]
 name = "obscured_airfield"
 version = "0.1.0"
 
