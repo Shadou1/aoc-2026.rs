@@ -51,3 +51,7 @@ dependencies = [
 [[package]]
 name = "template"
 version = "0.1.0"
+
+[[package]]
+name = "word_pass"
+version = "0.1.0"
